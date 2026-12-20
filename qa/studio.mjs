@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+export default async function studio(page,shot){
+  page.setDefaultTimeout(9000);
+  await page.setViewportSize({width:320,height:640});
+  await page.click('[data-collection=mistakes]');
+  await page.waitForSelector('.mistakes-page');
+  await page.evaluate(()=>backApp());
+  await page.click('.nav-item[data-tab=exam]');
+  await page.click('[data-action=wrong]');
+  await page.waitForSelector('.mistakes-page');
+  await page.click('.nav-item[data-tab=home]');
+  await page.click('[data-collection=notes]');
+  await page.waitForSelector('.ex-page');
+  await page.click('.nav-item[data-tab=me]');
+  for(const [key,value] of Object.entries({voiceRepeatCount:'3',voiceRepeatInterval:'250',keepScreenOn:'yes',answerHaptics:'yes'})){
+    await page.selectOption('[data-pref='+key+']',value);
+  }
+  await page.evaluate(()=>{
+    Android.setKeepScreenOn=x=>window.awake=x;
+    Android.haptic=()=>window.hit=true;
+    go('grammar');
+  });
+  await page.click('[data-lesson="2"]');
+  await page.click('#focus-mode');
+  assert.equal(await page.locator('.bottom-nav').isVisible(),false);
+  assert(await page.evaluate(()=>awake&&document.querySelector('.grammar-footer').getBoundingClientRect().bottom<=innerHeight+1));
+  await page.click('[data-option="0"]');
+  assert(await page.evaluate(()=>hit));
+  await page.click('#focus-mode');
+  await page.click('.nav-item[data-tab=home]');
+  assert.equal(await page.evaluate(()=>awake),false);
+  await page.reload({waitUntil:'networkidle'});
+  await page.click('#resume-study');
+  assert.equal(await page.evaluate(()=>state.lastGrammar),2);
+  await page.evaluate(()=>go('exam',{year:2026,section:1}));
+  await page.waitForSelector('.ex-section-page');
+  await page.click('.ex-reading-options summary');
+  assert(await page.locator('.ex-reading-options>div').evaluate(el=>el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth));
+  await page.click('.ex-reading-options summary');
+  await page.click('#focus-mode');
+  await page.evaluate(()=>scrollTo(0,735));
+  await page.waitForTimeout(650);
+  await page.reload({waitUntil:'networkidle'});
+  assert(await page.locator('.bottom-nav').isVisible());
+  await page.click('#resume-study');
+  assert(await page.evaluate(()=>document.body.classList.contains('immersive')&&Math.abs(scrollY-735)<3));
+  await page.evaluate(()=>backApp());
+  assert(await page.locator('.bottom-nav').isVisible());
+  await page.evaluate(()=>{
+    state.answers={'2026-21':'A','2026-22':'A','2023-33':'A'};
+    state.checked={'2026-21':true,'2026-22':true,'2023-33':true};
+    state.wrong={'2026-21':true,'2026-22':false,'2023-33':false};
+    go('me');
+  });
+  await page.click('.trends summary');
+  assert.match(await page.innerText('.trends'),/50%/);
+  assert.match(await page.locator('.stat-grid + .release-list').innerText(),/正确率 50%/);
+  assert.equal(await page.locator('.week-chart>div').count(),7);
+  assert.equal(await page.inputValue('[data-pref=voiceRepeatCount]'),'3');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log('通过 专注进出、学习常亮及触感接口、语法和真题续学、七天趋势与争议题排除');
+  await page.evaluate(async()=>{
+    state.answers['2026-52']='offline recovery test';
+    await autoBackup.flush(state,true);
+    localStorage.state='{';
+  });
+  await page.reload({waitUntil:'networkidle'});
+  await page.waitForSelector('#recover-start');
+  await page.click('.brand');
+  await page.evaluate(()=>{go('words');save()});
+  assert(await page.locator('#recover-start').isVisible());
+  assert.equal(await page.evaluate(()=>localStorage.state),'{');
+  page.once('dialog',d=>d.accept());
+  await page.click('#recover-start');
+  await page.waitForSelector('.hero');
+  assert.equal(await page.evaluate(()=>state.answers['2026-52']),'offline recovery test');
+  await page.evaluate(()=>go('me'));
+  await page.click('[data-progress=backups]');
+  await page.waitForSelector(".backup-list");
+  assert(await page.locator('[data-progress=restore-auto]').count()>0);
+  await page.setViewportSize({width:412,height:915});
+  console.log('通过 主记录损坏后暂停写入，确认恢复自动备份并核对作文内容');
+}

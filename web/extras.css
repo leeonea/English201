@@ -1,0 +1,19 @@
+.word-extra-card{margin:12px 0 0;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--white);color:var(--ink)}
+.word-extra-card h4{margin:0 0 9px;font-size:13px;font-weight:750;color:var(--green)}
+.word-extra-card p,.word-extra-card li{font-size:12px;line-height:1.7;margin:6px 0}
+.word-extra-card ul{margin:0;padding-left:18px}
+.word-extra-card small{color:var(--muted);font-size:10px}
+.word-extra-related{display:flex;flex-wrap:wrap;gap:3px 8px;margin:4px 0}
+.word-extra-related small,.word-extra-syn small{display:inline}
+.word-extra-syn{padding:7px 0;border-top:1px solid var(--line)}
+.word-extra-syn:first-child{padding-top:0;border-top:0}
+.word-extra-syn details{margin:5px 0 0}
+.word-extra-syn summary{font-size:11px;color:var(--green)}
+.word-extra-syn details p{margin:7px 0;color:var(--muted)}
+.word-extra-phrase{padding:8px 0;border-top:1px solid var(--line)}
+.word-extra-phrase:first-child{padding-top:0;border-top:0}
+.word-extra-phrase>div{font-size:13px;font-weight:700}
+.word-extra-phrase>div>span{font-size:12px;font-weight:400;color:var(--muted);margin-left:5px}
+.word-extra-phrase>small{display:block;margin:4px 0}
+.word-extra-phrase blockquote{margin:7px 0;padding:8px 10px;border-left:2px solid var(--green);border-radius:0 8px 8px 0;background:var(--bg);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.word-extra-phrase blockquote small{display:block;margin-top:4px}

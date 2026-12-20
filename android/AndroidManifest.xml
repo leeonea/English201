@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.enstudy.english201">
+    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="28" />
+    <application android:allowBackup="false" android:icon="@drawable/book_icon" android:label="研读英语" android:supportsRtl="true" android:theme="@style/AppTheme" android:usesCleartextTraffic="false">
+        <service android:name=".VoiceService" android:process=":voice" android:exported="false" />
+        <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

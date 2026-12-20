@@ -1,0 +1,46 @@
+.study-history-panel{padding:0;margin:8px 0 12px;overflow:hidden}
+.study-history-open{width:100%;border:0;background:transparent;color:var(--ink);display:flex;align-items:center;gap:10px;text-align:left;padding:14px 15px;min-height:66px}
+.study-history-open>span:first-child{min-width:0;flex:1}
+.study-history-open b{display:block;font-size:14px}
+.study-history-open small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.4}
+.study-history-stats{text-align:right;flex:none}
+.study-history-stats b{font-size:12px;color:var(--green)}
+.study-history-stats small{font-size:10px;white-space:nowrap}
+.study-history-arrow{font-size:23px;color:var(--muted);line-height:1}
+.study-history{display:grid;gap:12px}
+.study-history-head{padding:8px 2px 2px}
+.study-history-back{border:0;background:none;color:var(--green);font-size:13px;padding:6px 0;margin-bottom:14px}
+.study-history-head h1{font-size:24px;line-height:1.3;margin:4px 0}
+.study-history-head p{margin:0;color:var(--muted);font-size:12px}
+.study-calendar-card,.study-day-card{padding:14px}
+.study-calendar-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin-bottom:12px}
+.study-calendar-nav>button{width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);color:var(--green);font-size:22px}
+.study-calendar-nav button:disabled{opacity:.35}
+.study-calendar-pickers{display:flex;justify-content:center;align-items:center;gap:5px;min-width:0}
+.study-calendar-pickers select{appearance:none;-webkit-appearance:none;min-width:0;height:44px;border:0;border-radius:11px;background-color:var(--soft);background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 11px) 19px,calc(100% - 7px) 19px;background-size:4px 4px,4px 4px;background-repeat:no-repeat;color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1;padding:0 21px 0 9px;text-align:center}
+.study-calendar-pickers [data-history-year]{width:88px}
+.study-calendar-pickers [data-history-month-picker]{width:76px}
+.study-weekdays,.study-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.study-weekdays{margin-bottom:5px;color:var(--muted);font-size:11px}
+.study-weekdays span{padding:5px 0}
+.study-day-empty{height:42px}
+.study-day{position:relative;min-width:0;height:42px;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:13px}
+.study-day.has-study{background:var(--soft);font-weight:700}
+.study-day.selected{outline:2px solid var(--green);outline-offset:-2px}
+.study-day i,.study-calendar-hint i{display:block;width:5px;height:5px;border-radius:50%;margin:2px auto 0;background:var(--accent)}
+.study-day small{display:block;line-height:13px;color:var(--green);font-size:10px;font-weight:600}
+.study-calendar-hint{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px;margin:9px 2px 0}
+.study-calendar-hint i{margin:0}
+.study-day-card h2{font-size:14px;margin:0 0 12px}
+.study-day-summary{display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding:0 0 11px}
+.study-day-summary strong{font:600 26px Georgia,serif;color:var(--green)}
+.study-day-summary span,.study-history-empty,.study-history-legacy{font-size:11px;color:var(--muted)}
+.study-history-legacy{line-height:1.5;margin:10px 0}
+.study-activity-list{list-style:none;padding:0;margin:7px 0 0;display:grid;gap:0}
+.study-activity-list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.study-activity-list li:last-child{border:0}
+.study-activity-list b{display:block;font-size:12px;line-height:1.5}
+.study-activity-list span{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.study-history-empty{margin:10px 0 3px}
+html[data-theme=dark] .study-history-panel,html[data-theme=dark] .study-calendar-card,html[data-theme=dark] .study-day-card{background:var(--white);border-color:var(--line)}
+@media(max-width:360px){.study-history-open{padding:12px;gap:7px}.study-history-stats small{font-size:9px}.study-calendar-card,.study-day-card{padding:11px}.study-calendar-grid{gap:2px}.study-day{height:44px}.study-calendar-pickers{gap:3px}.study-calendar-pickers [data-history-year]{width:82px}.study-calendar-pickers [data-history-month-picker]{width:72px}.study-calendar-pickers select{font-size:13px;padding-left:7px;padding-right:18px}}

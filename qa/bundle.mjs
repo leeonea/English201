@@ -1,0 +1,10 @@
+import {transform} from 'esbuild';
+import {readFile,writeFile,rename} from 'node:fs/promises';
+const root=new URL('../web/',import.meta.url);
+const files=['app.js','autosave.js','progress.js','study.js','mistakes.js','writing.js','history.js','plan.js','selection.js','preferences.js','vendor/ts-fsrs-5.4.1.umd.js','words.js','grammar.js','exam.js'];
+const code=(await Promise.all(files.map(f=>readFile(new URL(f,root),'utf8')))).join('\n;\n');
+const result=await transform(code,{target:'chrome69',charset:'utf8',minify:true});
+const target=new URL('study.bundle.js',root);
+const temp=new URL('.study.bundle.'+process.pid,root);
+await writeFile(temp,result.code);
+await rename(temp,target);

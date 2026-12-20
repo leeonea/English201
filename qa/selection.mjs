@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+export default async function selection(page,shot){
+  page.setDefaultTimeout(5000);
+  await page.click('[data-tab="grammar"].nav-item');
+  await page.click('[data-tab="words"].nav-item');
+  assert(await page.evaluate(()=>{const b=document.querySelector('#back');return !b||b.hidden||getComputedStyle(b).display==='none'}),'学习模块不显示左上角返回按钮');
+  await page.evaluate(()=>backApp());
+  assert.equal(await page.getAttribute('body','data-page'),'home');
+  await page.click('#pick-paper');
+  await page.selectOption('#choose-year','2022');
+  await page.selectOption('#choose-type','writing');
+  assert.equal(await page.locator('#choose-section option').count(),2);
+  await page.selectOption('#choose-type','reading');
+  await page.selectOption('#choose-section','3');
+  await page.selectOption('#choose-question','33');
+  await shot('select-paper');
+  await page.click('#confirm-paper');
+  await page.reload({waitUntil:'networkidle'});
+  assert.match(await page.innerText('.module-row.exam small'),/2022.*Text 3.*33/);
+  await page.click('.module-row.exam [data-module]');
+  await page.waitForTimeout(250);
+  assert(await page.evaluate(()=>state.lastExam.year===2022&&state.lastExam.section===3));
+  assert(await page.evaluate(()=>[...document.querySelectorAll('.ex-q-number')].some(n=>n.textContent.trim()==='33'&&n.getBoundingClientRect().top<innerHeight&&n.getBoundingClientRect().top>=0)));
+  await page.click('.nav-item[data-tab="words"]');
+  await page.evaluate(()=>showWord('acquire',{sentence:'They acquire the necessary skills.',source:'2022 · 阅读'}));
+  await page.click('.vocab-save');await page.click('.vocab-x');
+  assert(await page.evaluate(()=>dailyWordList(5)[0]==='acquire'&&dailyWordList(5).every(w=>NETEM.includes(w))));
+  await page.selectOption('#word-source','extra');
+  assert(await page.evaluate(()=>state.wordsNewBatch[0]==='acquire'&&state.wordsNewBatch.slice(1).every(w=>!NETEM.includes(w))&&savedWordCount()===1));
+  await shot('round-real');
+  await page.evaluate(()=>backApp());
+  await page.selectOption('#word-source','outline');
+  assert(await page.evaluate(()=>state.wordsNewBatch.every(w=>NETEM.includes(w))));
+  await page.evaluate(()=>{backApp();backApp()});
+  assert.equal(await page.getAttribute('body','data-page'),'home');
+}
