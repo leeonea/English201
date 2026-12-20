@@ -1,0 +1,37 @@
+{
+  "source": "web/papers.js + explanations/passages.json",
+  "method": "按原段落序号配对。只对英文和中文分句数相同的段生成逐句候选。全部候选需人工逐条核对。分句数不同的段保留原文、译文和分句，不猜测对应关系。",
+  "summary": {
+    "paragraphs": 425,
+    "englishSentences": 1344,
+    "chineseSentences": 1346,
+    "equalCountParagraphs": 417,
+    "pendingParagraphs": 8
+  },
+  "batches": [
+    {
+      "file": "alignment_batch1.json",
+      "paragraphs": 107,
+      "first": "2010-21:p1",
+      "last": "2014-31:p5"
+    },
+    {
+      "file": "alignment_batch2.json",
+      "paragraphs": 106,
+      "first": "2014-36:p1",
+      "last": "2018-36:p3"
+    },
+    {
+      "file": "alignment_batch3.json",
+      "paragraphs": 106,
+      "first": "2018-36:p4",
+      "last": "2022-36:p6"
+    },
+    {
+      "file": "alignment_batch4.json",
+      "paragraphs": 106,
+      "first": "2022-36:p7",
+      "last": "2026-36:p6"
+    }
+  ]
+}

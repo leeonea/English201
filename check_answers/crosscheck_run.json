@@ -1,0 +1,130 @@
+{
+  "total": 765,
+  "counts": {
+    "ANSWER_DISPUTE": 1,
+    "CONTENT_MATCH": 612,
+    "OPTION_ORDER_EQUIVALENT": 140,
+    "TEXT_VARIANT_EQUIVALENT": 12
+  },
+  "coverage": {
+    "2010": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2011": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2012": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2013": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2014": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2015": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2016": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2017": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2018": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2019": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2020": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2021": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2022": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2023": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 8,
+      "app_part_b_paragraphs": 8
+    },
+    "2024": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 7,
+      "app_part_b_paragraphs": 7
+    },
+    "2025": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 8,
+      "app_part_b_paragraphs": 8
+    },
+    "2026": {
+      "app_questions": 45,
+      "source_question_blocks": 40,
+      "source_options": 160,
+      "source_part_b_paragraphs": 8,
+      "app_part_b_paragraphs": 8
+    }
+  }
+}
