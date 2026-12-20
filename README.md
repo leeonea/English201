@@ -6,15 +6,10 @@
 
 [下载 v2.1.3 APK](https://github.com/leeonea/English201/releases/download/v2.1.3/English201.apk) · [GitHub Release](https://github.com/leeonea/English201/releases/tag/v2.1.3) · [源码仓库](https://github.com/leeonea/English201)
 
-[怎么开始](#怎么开始) · [功能一览](#功能一览) · [复习如何安排](#复习如何安排) · [数据与隐私](#数据与隐私) · [项目架构](#项目架构) · [资料来源与核验](#资料来源与核验) · [构建](#本地构建)
 
 ## 演示视频
 
 https://github.com/user-attachments/assets/2b202df1-8859-4bba-a2d5-c96b937f0563
-
-[下载介绍视频（MP4，约 6.8 MB）](docs/english201-intro.mp4)
-
-视频约 1 分 11 秒，1080p，包含中文旁白和字幕。精读与模考画面使用演示例句。
 
 ## 界面预览
 
@@ -60,22 +55,53 @@ https://github.com/user-attachments/assets/2b202df1-8859-4bba-a2d5-c96b937f0563
 
 当前个人学习版收录 **2010—2026 年的 17 套英语一试卷，共 884 道题**。大纲词表来自 NETEMVocabulary 2024 版，原始 5,530 行，规范化后 5,528 个条目，其中 5,522 个单词和 6 个短语。离线词典包含 39,454 条。词表版本与真题年份分别维护。
 
-答案检查覆盖 765 道客观题，重点比较答案对应的选项或段落内容。2023 年第 33 题保留答案来源分歧并免判，具体来源和核验记录见下文。
+答案检查覆盖 765 道客观题，重点比较答案对应的选项或段落内容。
 
 ## 项目架构
 
-研读英语由 Android 原生容器和本地 WebView 页面组成。学习资料随 APK 安装，Android 原生接口负责系统文件选择器和离线朗读；学习进度保存在本机。
+研读英语是 Android 原生容器与本地 WebView 的混合应用：题库、词典、句译和句法提示在构建前整理，运行时页面、学习状态与朗读在设备端执行。[web/index.html](web/index.html) 定义脚本顺序；[qa/bundle.mjs](qa/bundle.mjs) 使用 esbuild 生成学习模块包；[build.sh](build.sh) 编译 Java 并把 Web 页面和离线语音资源装入 APK。
 
 ```mermaid
-flowchart LR
-    A[试卷、解析、词典] --> B[资料提取与核验]
-    B --> C[APK 内的离线资源]
-    C --> D[Android WebView：精读、背词、语法、模考]
-    D <--> E[本机进度与自动备份]
-    D <--> F[Android 原生接口]
-    F <--> G[文件选择器：导入题包与备份]
-    F --> H[独立语音服务：英语朗读]
+flowchart TB
+  subgraph build["构建期"]
+    src["预处理后的题库与词典"] --> apk["build.sh · APK 打包"]
+    js["业务脚本"] --> bundle["esbuild · study.bundle.js"] --> apk
+  end
+  subgraph main["Android 主进程"]
+    apk --> web["WebView 页面与题库"]
+    web <--> state["localStorage state"]
+    web <--> db["IndexedDB years / copies"]
+    web <--> bridge["MainActivity Android.*"]
+  end
+  subgraph voice["独立 :voice 进程"]
+    service["VoiceService"] --> tts["sherpa-onnx / Piper"]
+    tts --> audio["AudioTrack 输出"]
+  end
+  bridge -->|"Messenger 朗读请求"| service
+  service -->|"Messenger 完成 ID"| bridge
+  bridge -->|"window.onSpeechEnd"| web
 ```
+
+### 运行时协作
+
+**查词与复习。** [web/words.js](web/words.js) 在查词弹层保留原句和出处；收藏写入 `state.book`。评分保存到 `state.reviews`：FSRS 按轻、标准、强度的目标保留率 0.86、0.90、0.94 计算长期间隔；错词约 10 分钟后巩固，多次出错时缩短到 5 分钟，拼写另行排期。单步撤销只保留在当前页面内存中。
+
+**朗读请求。** [web/preferences.js](web/preferences.js) 调用 `Android.speakWithId`；[MainActivity.java](android/src/main/java/cn/enstudy/english201/MainActivity.java) 通过 [VoiceClient.java](android/src/main/java/cn/enstudy/english201/VoiceClient.java) 经 Messenger 向 [VoiceService.java](android/src/main/java/cn/enstudy/english201/VoiceService.java) 发送请求。[VoiceService.java](android/src/main/java/cn/enstudy/english201/VoiceService.java) 回传请求 ID 和结果，页面由 `window.onSpeechEnd` 接收。语音引擎由 [OfflineEnglishVoice.java](android/src/main/java/cn/enstudy/english201/OfflineEnglishVoice.java) 从 APK 内资源加载 Piper 模型。
+
+**访问边界。** [AndroidManifest.xml](android/AndroidManifest.xml) 未声明网络权限；[MainActivity.java](android/src/main/java/cn/enstudy/english201/MainActivity.java) 禁止 WebView 网络、文件和内容访问，只从 APK 的 `appassets` 路径提供页面。Android 桥接供本地页面调用，提供用户主动的文件导入、导出、剪贴板、朗读和系统界面接口。
+
+### 状态与恢复
+
+| 存储 | 职责与时机 |
+| --- | --- |
+| APK 资源 | `web/` 页面、静态题库、词典、句译与语法数据；`voice/` 模型。构建时打包，语音引擎首次初始化时复制模型到应用私有目录。 |
+| `localStorage` 的 `state` | 当前学习状态；`save()` 写入，JSON 超过 180 万字符时压缩，启动时读取并校验。见 [web/app.js](web/app.js)。 |
+| `yanjiu-english` / `years` | 用户导入的年度题包；启动时加载，导入时校验并只新增尚不存在的年份。 |
+| `english201-progress` / `copies` | 自动快照、重置或恢复前快照；自动快照最多 5 份，状态写入后排程，页面隐藏或离开时尝试补写。见 [web/autosave.js](web/autosave.js)、[web/progress.js](web/progress.js)。 |
+
+JSON 备份包含 `state` 和已导入题包，应用层导入、导出上限为 20 MB。恢复前先校验并保存当前快照，再分别更新题库数据库与 `localStorage`；失败时尝试回滚，两处不共享单一事务。状态损坏时页面暂停写入并提供恢复入口；WebView 渲染进程退出时由 Android 重建页面，15 秒内再次退出则显示手动重开按钮。
+
+### 仓库导航
 
 | 路径 | 职责 |
 | --- | --- |
@@ -102,7 +128,7 @@ flowchart LR
 | [Anki Pipeline · 历年真题](https://chnragdoll.github.io/anki-pipeline/english/) | 使用另一套试卷与答案资料独立核对客观题答案指向 |
 | [得意英语](https://english.deyideyi.com/downloads/) 与 [structured-kaoyan-english](https://github.com/LIziak112/structured-kaoyan-english/tree/ce0e9ac7c48e74738ffaeb04ff7033e69ea314c9) | 抽查题型、资料格式和结构化题目示例 |
 
-17 套试卷中的 765 道客观题已按答案对应的选项或段落内容交叉核对：612 道答案字母和内容一致，140 道选项顺序不同但答案内容一致，12 道经逐题复核后判为拼写、标点或编辑差异，另有 1 道存在答案来源分歧并保留免判提示。免判题为 2023 年第 33 题。该检查针对答案指向，不覆盖所有解析推理和译文的专家审校。
+核对时先按年份和题号匹配，再比较答案对应的选项或段落内容，避免选项顺序变化造成误判。
 
 ### 词汇、语法与复习
 
@@ -137,4 +163,4 @@ npm --prefix qa ci
 bash build.sh
 ```
 
-默认 APK 输出到被 Git 忽略的 `result/English201.apk`。首次构建会在本机配置目录创建签名密钥；自行构建的 APK 使用本机密钥，不能直接覆盖安装使用另一密钥签名的发布版。`qa/` 包含交互测试、内容检查和旧版数据迁移检查，`qa/release.sh` 提供本地发布检查入口。
+默认 APK 输出到 `result/English201.apk`。首次构建会在本机配置目录创建签名密钥；自行构建的 APK 使用本机密钥，不能直接覆盖安装使用另一密钥签名的发布版。`qa/` 包含交互测试、内容检查和旧版数据迁移检查，`qa/release.sh` 提供本地发布检查入口。
